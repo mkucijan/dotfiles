@@ -31,6 +31,11 @@
 {{-   $_ := unset $hs "bearer_token_file" -}}
 {{-   $_ := unset $hs "headers" -}}
 {{-   $_ := set $hs "enabled" false -}}
-{{- end -}}
+{{- end -}}{{- /* gcloud MCP: local stdio wrapper puts google-cloud-sdk on PATH */ -}}
+{{- $gcloud := get $mcp "gcloud" | default (dict "command" "gcloud-mcp") -}}
+{{- $_ := set $gcloud "command" "gcloud-mcp" -}}
+{{- $_ := set $gcloud "enabled" true -}}
+{{- $_ := set $mcp "gcloud" $gcloud -}}
+>>>>>>> 62ec054 (Add gcloud PATH, gcloud-mcp wrapper, and Grok MCP entry)
 {{- $_ := set $cur "mcp_servers" $mcp -}}
 {{ toToml $cur }}

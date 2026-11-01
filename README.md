@@ -76,8 +76,19 @@ hindsight memory recall "$HINDSIGHT_BANK" "test"
 chezmoi apply   # enables the hindsight MCP server in ~/.grok/config.toml (Authorization header filled from the key file at apply time)
 ```
 
-## Secrets: Bitwarden Secrets Manager (bws)
+## Google Cloud (gcloud + gcloud-mcp)
 
+Install the Google Cloud SDK user-locally once (`~/opt/google-cloud-sdk`; PATH and completion come from chezmoi on arch). The `gcloud-mcp` wrapper in `~/.local/bin` launches `@google-cloud/gcloud-mcp` for Grok CLI. Sign in once:
+
+```sh
+gcloud auth login --no-launch-browser
+# optional ADC for libraries:
+gcloud auth application-default login --no-launch-browser
+chezmoi apply   # keeps [mcp_servers.gcloud] in ~/.grok/config.toml
+grok mcp list
+```
+
+## Secrets: Bitwarden Secrets Manager (bws)
 Secret *values* never live in this repo. `home/.chezmoidata/secrets.toml` maps **bws secret keys -> local targets** (files, env vars, AWS profiles; `{host}` = hostname, optional `hosts`/`os` filters). chezmoi renders that into `~/.local/bin/secrets-sync`, which runs `bws secret list -o json | jq` and writes the targets with mode 0600. It reads the machine-account token from `$BWS_ACCESS_TOKEN` or `~/.config/bws/token` (0600, untracked). No token, no `bws`, or a missing secret: one-line notice, existing files kept, exit 0. Values are never printed.
 
 `bw` (personal vault) stays installed for your own passwords (`bwu`/`bwl`), but is **not** used by this flow.
