@@ -31,11 +31,17 @@
 {{-   $_ := unset $hs "bearer_token_file" -}}
 {{-   $_ := unset $hs "headers" -}}
 {{-   $_ := set $hs "enabled" false -}}
-{{- end -}}{{- /* gcloud MCP: local stdio wrapper puts google-cloud-sdk on PATH */ -}}
+{{- end -}}
+{{- /* gcloud MCP: local stdio wrapper puts google-cloud-sdk on PATH */ -}}
 {{- $gcloud := get $mcp "gcloud" | default (dict "command" "gcloud-mcp") -}}
 {{- $_ := set $gcloud "command" "gcloud-mcp" -}}
 {{- $_ := set $gcloud "enabled" true -}}
 {{- $_ := set $mcp "gcloud" $gcloud -}}
->>>>>>> 62ec054 (Add gcloud PATH, gcloud-mcp wrapper, and Grok MCP entry)
+{{- /* firebase MCP: npx firebase-tools mcp Spark/free needs firebase login */ -}}
+{{- $firebase := get $mcp "firebase" | default (dict "command" "npx") -}}
+{{- $_ := set $firebase "command" "npx" -}}
+{{- $_ := set $firebase "args" (list "-y" "firebase-tools@latest" "mcp") -}}
+{{- $_ := set $firebase "enabled" true -}}
+{{- $_ := set $mcp "firebase" $firebase -}}
 {{- $_ := set $cur "mcp_servers" $mcp -}}
 {{ toToml $cur }}
