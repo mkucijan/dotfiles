@@ -61,7 +61,7 @@ Lock files are seed-only: `mise.lock` and `nvim/lazy-lock.json` are copied from 
 | `chezmoi edit ~/.config/zsh/.zshrc` / `chezmoi apply` | edit and deploy |
 | `chezmoi diff` | preview |
 | `mise run up` | update dotfiles, tools, nvim plugins |
-| `mise run test-bootstrap` | run install.sh in a clean container (`DOTFILES_PROFILES`, `IMAGE`, `PLATFORM`) |
+| `mise run test-bootstrap -- debian "base dev"` | run install.sh + `.github/verify.sh` in a clean Debian/Arch container as a non-root user (`debian` or `arch`, then the profiles; `PLATFORM` overrides linux/amd64; images in `test/docker/`) |
 | `$ZDOTDIR/local.zsh`, `~/.config/tmux/local.conf`, `~/.config/git/local` | untracked per-machine overrides |
 
 Secrets never go in this repo. `~/.grok/config.toml` is merged (modify template), so Grok can keep writing to it.
