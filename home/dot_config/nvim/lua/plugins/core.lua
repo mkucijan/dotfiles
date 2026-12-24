@@ -23,6 +23,20 @@ return {
   { "stevearc/conform.nvim", event = "BufWritePre", opts = {
       formatters_by_ft = { rust = { "rustfmt" }, python = { "ruff_format" }, lua = { "stylua" }, c = { "clang-format" }, cpp = { "clang-format" } },
       format_on_save = { timeout_ms = 1000, lsp_format = "fallback" } } },
+  -- default server configs (cmd, filetypes) for vim.lsp.enable in config/lsp.lua
+  { "neovim/nvim-lspconfig", lazy = false },
+  -- main branch: no ensure_installed; install the parser list, then :TSUpdate keeps it current
   { "nvim-treesitter/nvim-treesitter", branch = "main", lazy = false, build = ":TSUpdate",
-    cond = vim.fn.executable("tree-sitter") == 1 or vim.fn.executable("cc") == 1 },
+    cond = vim.fn.executable("tree-sitter") == 1 or vim.fn.executable("cc") == 1,
+    config = function()
+      -- main branch leaves highlighting to Neovim: start it wherever a parser exists
+      vim.api.nvim_create_autocmd("FileType", {
+        callback = function(ev) pcall(vim.treesitter.start, ev.buf) end,
+      })
+      require("nvim-treesitter").install({
+        "lua", "vim", "vimdoc", "query", "bash", "python", "javascript", "typescript", "tsx",
+        "json", "yaml", "toml", "markdown", "markdown_inline", "go", "rust", "c", "cpp",
+        "dockerfile", "regex", "gitcommit", "diff",
+      })
+    end },
 }
