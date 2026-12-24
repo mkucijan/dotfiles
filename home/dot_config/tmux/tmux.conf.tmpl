@@ -1,5 +1,9 @@
 # ~/.config/tmux/tmux.conf — managed by chezmoi (tmux >= 3.2)
 set -g default-terminal "tmux-256color"
+{{- /* panes use zsh even if the server was started from bash (e.g. an agent session with SHELL=/bin/bash) */}}
+{{- with lookPath "zsh" }}
+set -g default-shell {{ . | quote }}
+{{- end }}
 set -as terminal-features ",alacritty*:RGB,xterm-256color:RGB"
 set -g escape-time 10
 set -g history-limit 50000
@@ -22,6 +26,10 @@ set -g allow-passthrough on
 unbind C-b
 set -g prefix `
 bind ` send-prefix
+# same physical key (next to left Shift) on a PC ISO keyboard sends '<': accept it as a second prefix.
+# prefix2 '<': press '<' twice to type a literal '<'
+set -g prefix2 '<'
+bind '<' send-prefix -2
 
 # splits/windows keep cwd
 unbind '"'; unbind %
