@@ -76,4 +76,9 @@ run = ["mise doctor", "chezmoi doctor", "zsh -i -c 'zmodload zsh/zprof; exit' &&
 
 [tasks.secrets]
 description = "Pull secrets from Bitwarden Secrets Manager (bws) per .chezmoidata/secrets.toml"
-run = ["chezmoi apply ~/.local/bin/secrets-sync", "secrets-sync", "chezmoi apply ~/.grok/config.toml"]
+run = """
+chezmoi apply ~/.local/bin/secrets-sync
+secrets-sync
+# re-render the Grok config (Hindsight key) only when the agent profile manages it
+case "$(chezmoi managed --path-style relative)" in *'.grok/config.toml'*) chezmoi apply ~/.grok/config.toml ;; esac
+"""
