@@ -8,4 +8,7 @@ cp "{{ .chezmoi.sourceDir }}/dot_config/nvim/create_lazy-lock.json" "$HOME/.conf
 export PATH="${MISE_DATA_DIR:-$HOME/.local/share/mise}/shims:$HOME/.local/bin:$PATH"
 command -v nvim >/dev/null 2>&1 || exit 0
 nvim --headless '+Lazy! restore' +qa >/dev/null 2>&1 || echo "nvim: Lazy restore failed; run :Lazy restore"
+# treesitter parsers (list in lua/plugins/core.lua); headless nvim does not auto-install them
+# core.lua: {{ include "dot_config/nvim/lua/plugins/core.lua" | sha256sum }}
+nvim --headless "+TSInstallParsersSync" +qa >/dev/null 2>&1 || echo "nvim: treesitter parser install failed; run :TSInstallParsersSync"
 {{- end }}

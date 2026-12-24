@@ -33,10 +33,20 @@ return {
       vim.api.nvim_create_autocmd("FileType", {
         callback = function(ev) pcall(vim.treesitter.start, ev.buf) end,
       })
-      require("nvim-treesitter").install({
+      local parsers = {
         "lua", "vim", "vimdoc", "query", "bash", "python", "javascript", "typescript", "tsx",
         "json", "yaml", "toml", "markdown", "markdown_inline", "go", "rust", "c", "cpp",
         "dockerfile", "regex", "gitcommit", "diff",
-      })
+      }
+      -- headless (chezmoi script, CI checks): install synchronously and fail loudly on error
+      vim.api.nvim_create_user_command("TSInstallParsersSync", function()
+        local ok, res = require("nvim-treesitter").install(parsers):pwait(600000)
+        if not ok or res == false then vim.cmd("cq 1") end
+      end, {})
+      -- interactive: install missing parsers in the background; headless runs stay silent
+      -- (parsers are installed by run_onchange_after_25-nvim-plugins.sh)
+      if #vim.api.nvim_list_uis() > 0 then
+        require("nvim-treesitter").install(parsers)
+      end
     end },
 }
