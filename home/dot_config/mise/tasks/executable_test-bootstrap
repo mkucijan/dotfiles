@@ -1,0 +1,15 @@
+#!/usr/bin/env bash
+#MISE description="Run install.sh + verify.sh in a clean container as a non-root user (usage: mise run test-bootstrap -- debian|arch \"base dev\")"
+#USAGE arg "[distro]" default="debian" help="debian (debian:trixie) or arch (archlinux:latest)"
+#USAGE arg "[profiles]" default="base" help="DOTFILES_PROFILES, e.g. \"base dev agent\""
+set -euo pipefail
+distro=${usage_distro:-debian}
+profiles=${usage_profiles:-${DOTFILES_PROFILES:-base}}
+case "$distro" in
+  debian|arch) ;;
+  *) echo "unknown distro: $distro (use debian or arch)" >&2; exit 2 ;;
+esac
+PLATFORM=${PLATFORM:-linux/amd64}
+SRC=$(chezmoi source-path)/..
+docker build -q --platform "$PLATFORM" -f "$SRC/test/docker/$distro.Dockerfile" -t "dotfiles-test-$distro" "$SRC/test/docker" >/dev/null
+docker run --rm --platform "$PLATFORM" -v "$SRC:/dotfiles:ro" "dotfiles-test-$distro" sh /dotfiles/test/docker/run.sh "$profiles"
