@@ -73,6 +73,9 @@ set -g status-right "#[fg=colour8] %R | %a %d %b "
 set -g window-status-separator ""
 set -g window-status-format "#[fg=colour8,bg=colour0] #I #W "
 set -g window-status-current-format " #[fg=colour16 bg=colour4 bold] #I | #W #[fg=colour253 bg=colour0]"
+# tmux defaults the current window style to "underscore", which underlined the
+# leading space and the whole current tab (a stray "_" before the tab).
+set -g window-status-current-style "none"
 set -g window-status-activity-style "fg=default,bg=default,underscore"
 set -g window-status-bell-style "fg=colour11,bg=default,blink,bold"
 set -g window-status-last-style "fg=colour4"

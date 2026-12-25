@@ -14,6 +14,10 @@ normal = { family = "JetBrainsMono Nerd Font" }
 decorations = "{{ if eq .chezmoi.os "darwin" }}Buttonless{{ else }}None{{ end }}"
 dynamic_title = true
 dimensions = { columns = 160, lines = 48 }
+{{- if ne .chezmoi.os "darwin" }}
+# no borders (decorations = None) means no resize handles, so fill the screen
+startup_mode = "Fullscreen"
+{{- end }}
 {{- if eq .chezmoi.os "darwin" }}
 option_as_alt = "Both"
 {{- end }}
